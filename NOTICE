@@ -1,0 +1,14 @@
+Saga Auto
+Copyright (C) 2026 Moataz Galal Eldin
+
+This program is a modified version of AA Bridge 1.3.2
+(https://github.com/alimorgaan/AA-Bridge) by Ali Morgan, which is based on
+CarAALink (https://github.com/JObersi10/CarAALink) by JObersi10.
+Modified by Moataz Galal Eldin, starting 2026-12-20.
+
+The Android Auto head unit certificate in app/src/main/assets/aa comes from
+aasdk (https://github.com/opencardev/aasdk). See PROVENANCE.md in that folder.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3. It is distributed WITHOUT ANY WARRANTY. See LICENSE.

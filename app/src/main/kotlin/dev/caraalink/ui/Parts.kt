@@ -102,12 +102,15 @@ fun StatusPanel(tone: Tone, icon: Painter, title: String, body: String, modifier
 @Composable
 fun Group(vararg rows: @Composable (Shape) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        rows.forEachIndexed { i, row ->
-            val top = if (i == 0) 24.dp else 4.dp
-            val bottom = if (i == rows.lastIndex) 24.dp else 4.dp
-            row(RoundedCornerShape(top, top, bottom, bottom))
-        }
+        rows.forEachIndexed { i, row -> row(groupShape(i, rows.size)) }
     }
+}
+
+/** Corner shape for row [index] of a group of [count] rows. */
+fun groupShape(index: Int, count: Int): Shape {
+    val top = if (index == 0) 24.dp else 4.dp
+    val bottom = if (index == count - 1) 24.dp else 4.dp
+    return RoundedCornerShape(top, top, bottom, bottom)
 }
 
 /** One row of a [Group]. */

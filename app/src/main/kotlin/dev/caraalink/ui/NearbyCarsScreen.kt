@@ -123,8 +123,9 @@ fun NearbyCarsScreen(onBack: () -> Unit, onConnecting: () -> Unit) {
                     Text(stringResource(R.string.nearby_looking), style = MaterialTheme.typography.bodyLarge)
                 }
                 if (peers.isNotEmpty()) {
-                    Group(*peers.map { device ->
-                        @Composable { shape: androidx.compose.ui.graphics.Shape ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        peers.forEachIndexed { index, device ->
+                            val shape = groupShape(index, peers.size)
                             val isRemembered = remembered?.address.equals(device.address, ignoreCase = true)
                             val note = when {
                                 connecting == device.address -> R.string.home_connecting_title
@@ -147,7 +148,7 @@ fun NearbyCarsScreen(onBack: () -> Unit, onConnecting: () -> Unit) {
                                 } else null,
                             )
                         }
-                    }.toTypedArray())
+                    }
                 }
                 Text(
                     stringResource(R.string.nearby_hint),

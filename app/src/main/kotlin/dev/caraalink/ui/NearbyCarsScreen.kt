@@ -61,6 +61,8 @@ fun NearbyCarsScreen(onBack: () -> Unit, onConnecting: () -> Unit) {
     var wifiOn by remember { mutableStateOf(true) }
     var peers by remember { mutableStateOf(emptyList<NearbyDevice>()) }
     var connecting by remember { mutableStateOf<String?>(null) }
+    var searchKey by remember { mutableStateOf(0) }
+    var notFound by remember { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         granted = it
         asks++
@@ -79,8 +81,15 @@ fun NearbyCarsScreen(onBack: () -> Unit, onConnecting: () -> Unit) {
     }
     LaunchedEffect(Unit) { if (!granted) ask.launch(NEARBY_PERMISSION) }
 
+    // Stop the endless spinner: after 30 seconds with nothing found, explain why and offer a retry.
+    LaunchedEffect(searchKey, granted, wifiOn) {
+        notFound = false
+        delay(30_000)
+        if (peers.isEmpty()) notFound = true
+    }
+
     if (granted && wifiOn) {
-        DisposableEffect(Unit) {
+        DisposableEffect(searchKey) {
             val link = WirelessLink(context, DiagnosticLogger(context, "wireless"), object : WirelessLink.Listener {
                 override fun onPeers(found: List<NearbyDevice>) {
                     if (connecting == null) peers = listOrder(found, remembered)
@@ -116,6 +125,11 @@ fun NearbyCarsScreen(onBack: () -> Unit, onConnecting: () -> Unit) {
                 body = stringResource(R.string.home_wifi_off_body),
                 button = stringResource(R.string.home_wifi_settings),
             ) { context.startActivity(Intent(Settings.Panel.ACTION_WIFI)) }
+            notFound && peers.isEmpty() -> NoticeCard(
+                title = stringResource(R.string.nearby_not_found_title),
+                body = stringResource(R.string.nearby_not_found_body),
+                button = stringResource(R.string.home_try_again),
+            ) { searchKey++ }
             else -> {
                 Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)

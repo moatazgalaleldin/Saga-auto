@@ -114,4 +114,6 @@
     <string name="help_wireless_a">افتح صفحة ربط الهاتف على شاشة السيارة، ثم اضغط «الاتصال بدون كابل». ليست كل شاشات السيارات تدعم ذلك. إذا لم تظهر سيارتك، استخدم الكابل.</string>
     <string name="settings_bt_start_on">مفعّل مع %1$s</string>
     <string name="settings_advanced_sub">الفيديو والصوت والسجلات</string>
+    <string name="nearby_not_found_title">لم يتم العثور على شاشة السيارة</string>
+    <string name="nearby_not_found_body">شاشة السيارة لا ترسل إشارة لاسلكية. افتح صفحة ربط الهاتف على شاشة السيارة وحاول مرة أخرى. إذا لم تظهر، فقد تعمل الشاشة بالكابل فقط.</string>
 </resources>

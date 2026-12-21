@@ -134,4 +134,6 @@
     <string name="help_wireless_a">Open the phone-link page on the car screen, then tap Connect without a cable. Not every car screen supports this. If yours never appears, use the cable.</string>
     <string name="settings_bt_start_on">On for %1$s</string>
     <string name="settings_advanced_sub">Video, sound and logs</string>
+    <string name="nearby_not_found_title">Car screen not found</string>
+    <string name="nearby_not_found_body">Your car screen is not sending a wireless signal. Open the phone-link page on the car screen and try again. If it still isn\'t found, the screen may only support the cable.</string>
 </resources>

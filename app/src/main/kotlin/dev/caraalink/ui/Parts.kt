@@ -125,8 +125,8 @@ fun GroupRow(
     onClick: (() -> Unit)? = null,
 ) {
     val c = MaterialTheme.colorScheme
-    val bg = if (highlight) c.primaryContainer else c.surfaceContainerHigh
-    val fg = if (highlight) c.onPrimaryContainer else c.onSurface
+    val bg = if (highlight) c.secondaryContainer else c.surfaceContainerHigh
+    val fg = if (highlight) c.onSecondaryContainer else c.onSurface
     Row(
         Modifier
             .fillMaxWidth()

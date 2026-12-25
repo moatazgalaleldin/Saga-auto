@@ -117,7 +117,7 @@ fun groupShape(index: Int, count: Int): Shape {
 @Composable
 fun GroupRow(
     shape: Shape,
-    icon: Painter,
+    icon: Painter?,
     title: String,
     supporting: String? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -137,8 +137,10 @@ fun GroupRow(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = if (highlight) fg else c.onSurfaceVariant)
-        Spacer(Modifier.width(16.dp))
+        if (icon != null) {
+            Icon(icon, contentDescription = null, tint = if (highlight) fg else c.onSurfaceVariant)
+            Spacer(Modifier.width(16.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = fg)
             if (supporting != null) {
@@ -176,5 +178,16 @@ fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 fun QuietButton(text: String, onClick: () -> Unit, color: Color = Color.Unspecified) {
     TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth().height(48.dp)) {
         Text(text, style = MaterialTheme.typography.labelLarge, color = if (color == Color.Unspecified) MaterialTheme.colorScheme.primary else color)
+    }
+}
+
+/** A small heading above a group, with an optional line of explanation. */
+@Composable
+fun SectionHeader(title: String, body: String? = null) {
+    Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        if (body != null) {
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }

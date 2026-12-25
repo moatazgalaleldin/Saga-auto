@@ -1,6 +1,10 @@
 package dev.caraalink.ui
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.IntentFilter
+import android.os.BatteryManager
+import androidx.core.content.ContextCompat
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
@@ -203,6 +207,7 @@ fun HomeScreen(onOpenSettings: () -> Unit, onOpenNearby: () -> Unit) {
                             ),
                         )
                     },
+                    { shape -> BatteryRow(shape, onCable = carConnected && cable) },
                 )
                 Spacer(Modifier.height(8.dp))
             }
@@ -249,4 +254,51 @@ fun SendLogsLink() {
                 .onFailure { Toast.makeText(context, it.toString(), Toast.LENGTH_LONG).show() }
         }
     }, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** Battery level and whether the phone is really charging, so a weak car USB port is easy to spot. */
+private data class Battery(val percent: Int, val charging: Boolean, val plugged: Boolean)
+
+private fun Intent.toBattery(): Battery? {
+    val level = getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+    val scale = getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+    if (level < 0 || scale <= 0) return null
+    val status = getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+    val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+    return Battery(level * 100 / scale, charging, getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0)
+}
+
+@Composable
+private fun rememberBattery(): Battery? {
+    val context = LocalContext.current
+    var battery by remember { mutableStateOf<Battery?>(null) }
+    DisposableEffect(Unit) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context?, intent: Intent?) {
+                intent?.toBattery()?.let { battery = it }
+            }
+        }
+        // Sticky: registering returns the current state straight away.
+        ContextCompat.registerReceiver(
+            context, receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )?.toBattery()?.let { battery = it }
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    return battery
+}
+
+@Composable
+private fun BatteryRow(shape: androidx.compose.ui.graphics.Shape, onCable: Boolean) {
+    val battery = rememberBattery()
+    val supporting = battery?.let {
+        val state = stringResource(
+            when {
+                it.charging -> R.string.battery_charging
+                onCable -> R.string.battery_not_charging_car
+                else -> R.string.battery_not_charging
+            },
+        )
+        stringResource(R.string.battery_state, it.percent, state)
+    }
+    GroupRow(shape, painterResource(R.drawable.ic_battery), stringResource(R.string.row_battery), supporting)
 }

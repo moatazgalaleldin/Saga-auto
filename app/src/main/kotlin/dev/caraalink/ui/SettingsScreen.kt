@@ -62,27 +62,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import dev.caraalink.R
-import dev.caraalink.settings.SettingsActivity
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Switch
 import androidx.compose.ui.graphics.Shape
 import dev.caraalink.wireless.RememberedCar
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit, onAbout: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onHelp: () -> Unit, onAbout: () -> Unit, onAdvanced: () -> Unit) {
     val context = LocalContext.current
     PageScaffold(stringResource(R.string.settings), onBack) {
         WirelessCarRow()
         Group(
             { shape -> BluetoothStartRow(shape) },
+            { shape -> TypingRow(shape) },
         )
         Group(
             { shape -> GroupRow(shape, painterResource(R.drawable.ic_help), stringResource(R.string.help), onClick = onHelp) },
             { shape -> GroupRow(shape, rememberVectorPainter(Icons.Rounded.Info), stringResource(R.string.settings_about), onClick = onAbout) },
             { shape ->
-                GroupRow(shape, painterResource(R.drawable.ic_tune), stringResource(R.string.settings_advanced), stringResource(R.string.settings_advanced_sub)) {
-                    context.startActivity(Intent(context, SettingsActivity::class.java))
-                }
+                GroupRow(shape, painterResource(R.drawable.ic_tune), stringResource(R.string.settings_advanced), stringResource(R.string.settings_advanced_sub), onClick = onAdvanced)
             },
         )
     }
@@ -148,4 +146,44 @@ private fun pickBluetoothDevice(context: Context, onPicked: (RememberedCar?) -> 
             onPicked(device)
         }
         .show()
+}
+
+/** Off by default. Turning it on asks once, because it lifts Android Auto's typing lock while moving. */
+@Composable
+private fun TypingRow(shape: Shape) {
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(AppSettings.allowTypingWhileMoving(context)) }
+    var asking by remember { mutableStateOf(false) }
+    GroupRow(
+        shape,
+        painterResource(R.drawable.ic_keyboard),
+        stringResource(R.string.settings_typing),
+        stringResource(if (allowed) R.string.settings_typing_on else R.string.settings_typing_off),
+        trailing = { Switch(checked = allowed, onCheckedChange = null) },
+        onClick = {
+            if (allowed) {
+                AppSettings.setAllowTypingWhileMoving(context, false)
+                allowed = false
+            } else {
+                asking = true
+            }
+        },
+    )
+    if (asking) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.settings_typing_ask_title)) },
+            text = { Text(stringResource(R.string.settings_typing_ask_body)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    AppSettings.setAllowTypingWhileMoving(context, true)
+                    allowed = true
+                    asking = false
+                }) { Text(stringResource(R.string.settings_typing_allow)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
 }

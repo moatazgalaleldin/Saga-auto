@@ -409,6 +409,9 @@ class CarSession(
         this.config = config
         CarScreenInfo.update(config.width, config.height)
         val fps = if (config.wantFps > 0) config.wantFps else 30
+        if (config.width > 0 && config.height > 0) {
+            dev.caraalink.settings.AppSettings.setLastCarScreen(context, config.width, config.height, fps)
+        }
         // The car's own request, as CarbitLink sends it; the setting only covers a car that asks for none.
         val bitRate = if (config.bitRate > 0) config.bitRate else dev.caraalink.settings.AppSettings.videoBitrateKbps(context) * 1000
         // The dongle re-sends this CONFIG_CAPTURE control message on its own

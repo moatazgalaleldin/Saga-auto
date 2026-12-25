@@ -2,7 +2,7 @@
 
 Saga Auto runs Android Auto on car screens that only support CarbitLink (EasyConnection) or QDLink phone mirroring, like the head unit in the Proton Saga. These screens don't run Android Auto themselves. Saga Auto runs it on the phone and shows it on the car screen.
 
-**Status:** 0.1.0, early testing. Not yet tested in a car.
+**Status:** 0.2.0, tested in a Proton Saga with the cable.
 
 ## Features
 
@@ -10,7 +10,9 @@ Saga Auto runs Android Auto on car screens that only support CarbitLink (EasyCon
 - **Cable connection.** Plug the phone into the car's USB port and Android Auto starts.
 - **Wireless connection (optional).** Works with car screens that support CarbitLink over Wi-Fi.
 - **Starts with the car's Bluetooth (optional).** When the phone connects to the car, the app looks for the screen for 3 minutes.
-- **Typing locks while the car moves.** The app uses GPS speed to tell Android Auto when the car is moving. Typing unlocks after 5 seconds stopped. Voice input always works.
+- **Typing locks while the car moves.** The app uses GPS speed to tell Android Auto when the car is moving. Typing unlocks after 5 seconds stopped. Voice input always works. An optional setting, off by default, allows typing at any speed.
+- **Charging status.** The home screen shows the phone's battery level and whether the car's USB port is actually charging it.
+- **Video controls.** Advanced settings let you choose smoothness (30 or 60 fps), picture size and screen fill, and show what your car screen supports.
 - **Day and night mode** switch at sunrise and sunset.
 - **Diagnostics.** Connection logs can be shared from the app to help fix problems.
 

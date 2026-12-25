@@ -5,10 +5,8 @@ import android.content.Context
 import androidx.preference.PreferenceManager
 
 /**
- * Typed reads over the preferences declared in res/xml/root_preferences.xml.
- * Nothing in the capture/protocol pipeline consumes these yet — they're wired
- * up as that code lands (see claude/roadmap.md Phase 2/3). Keys here must
- * stay in sync with root_preferences.xml.
+ * Typed reads over the app's preferences. The Advanced screen
+ * (ui/AdvancedScreen.kt) writes the same keys with the same defaults.
  */
 object AppSettings {
 
@@ -60,6 +58,21 @@ object AppSettings {
 
     fun setAutoStartDevice(context: Context, device: RememberedCar?) = prefs(context).edit()
         .putString("auto_start_bt_name", device?.name).putString("auto_start_bt_address", device?.address).apply()
+
+    /** Off by default: when on, Android Auto is always told the car is parked, so typing works at any speed. */
+    fun allowTypingWhileMoving(context: Context): Boolean = prefs(context).getBoolean("allow_typing_moving", false)
+    fun setAllowTypingWhileMoving(context: Context, value: Boolean) =
+        prefs(context).edit().putBoolean("allow_typing_moving", value).apply()
+
+    /** The car screen's size and frame rate from its last connection, shown in Advanced settings. */
+    fun lastCarScreen(context: Context): Triple<Int, Int, Int>? {
+        val p = prefs(context)
+        val w = p.getInt("last_car_width", 0)
+        val h = p.getInt("last_car_height", 0)
+        return if (w > 0 && h > 0) Triple(w, h, p.getInt("last_car_fps", 0)) else null
+    }
+    fun setLastCarScreen(context: Context, width: Int, height: Int, fps: Int) = prefs(context).edit()
+        .putInt("last_car_width", width).putInt("last_car_height", height).putInt("last_car_fps", fps).apply()
 
     fun resolutionMode(context: Context): ResolutionMode =
         when (prefs(context).getString("video_resolution_mode", "auto")) {

@@ -12,6 +12,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import dev.caraalink.diagnostics.DiagnosticLogger
 import dev.caraalink.service.UsbLinkForegroundService
+import dev.caraalink.settings.AppSettings
 
 /** Feeds GPS speed to [DrivingPolicy]. [onChange] runs on this class's own thread: first with the starting state, then on each change. */
 class DrivingGuard(
@@ -82,7 +83,8 @@ class DrivingGuard(
     }
 
     private fun publish() {
-        val restricted = policy.restricted
+        // The owner's own choice in Settings; read every tick so switching it applies within seconds.
+        val restricted = policy.restricted && !AppSettings.allowTypingWhileMoving(context)
         if (restricted == sent) return
         sent = restricted
         logger.log("driving: ${if (restricted) "moving or unknown -- typing locked" else "parked"}")

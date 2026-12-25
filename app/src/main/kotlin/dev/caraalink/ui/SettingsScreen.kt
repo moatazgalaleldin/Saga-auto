@@ -63,7 +63,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import dev.caraalink.R
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Switch
 import androidx.compose.ui.graphics.Shape
 import dev.caraalink.wireless.RememberedCar
 
@@ -117,7 +116,7 @@ private fun BluetoothStartRow(shape: Shape) {
         painterResource(R.drawable.ic_bluetooth),
         stringResource(R.string.settings_bt_start),
         chosen?.name?.let { stringResource(R.string.settings_bt_start_on, it) } ?: stringResource(R.string.settings_bt_start_off),
-        trailing = { Switch(checked = chosen != null, onCheckedChange = null) },
+        trailing = { CheckSwitch(chosen != null) },
         onClick = {
         val needsAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
@@ -159,7 +158,7 @@ private fun TypingRow(shape: Shape) {
         painterResource(R.drawable.ic_keyboard),
         stringResource(R.string.settings_typing),
         stringResource(if (allowed) R.string.settings_typing_on else R.string.settings_typing_off),
-        trailing = { Switch(checked = allowed, onCheckedChange = null) },
+        trailing = { CheckSwitch(allowed) },
         onClick = {
             if (allowed) {
                 AppSettings.setAllowTypingWhileMoving(context, false)

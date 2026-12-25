@@ -4,25 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.widget.Toast
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,7 +24,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -252,65 +240,40 @@ private fun TroubleshootingOptions(onDeveloperTools: () -> Unit) {
 private data class Option(val value: String, val title: String, val body: String? = null)
 
 /**
- * One choice out of a few. The chosen row morphs to a fully rounded pill in the tonal secondary colour,
- * with a filled check, as Material 3 Expressive selection does; the others keep their grouped shape.
+ * One choice out of a few, as Pixel settings show it: grouped rows that all keep the same colour and
+ * shape, with a radio button at the start marking the chosen one.
  */
 @Composable
 private fun OptionList(selected: String, options: List<Option>, onSelect: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         options.forEachIndexed { index, option ->
             val chosen = option.value == selected
-            ChoiceRow(index, options.size, option, chosen) { if (!chosen) onSelect(option.value) }
-        }
-    }
-}
-
-@Composable
-private fun ChoiceRow(index: Int, count: Int, option: Option, chosen: Boolean, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val spring = spring<Dp>(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow)
-    val top by animateDpAsState(if (chosen) 32.dp else if (index == 0) 24.dp else 6.dp, spring, label = "top")
-    val bottom by animateDpAsState(if (chosen) 32.dp else if (index == count - 1) 24.dp else 6.dp, spring, label = "bottom")
-    val bg by animateColorAsState(if (chosen) c.secondaryContainer else c.surfaceContainerHigh, label = "bg")
-    val fg = if (chosen) c.onSecondaryContainer else c.onSurface
-    val shape = RoundedCornerShape(top, top, bottom, bottom)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .clip(shape)
-            .background(bg)
-            .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick)
-            .padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                option.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
-                color = fg,
-            )
-            if (option.body != null) {
-                Text(option.body, style = MaterialTheme.typography.bodyMedium, color = if (chosen) fg else c.onSurfaceVariant)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 72.dp)
+                    .clip(groupShape(index, options.size))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .selectable(selected = chosen, role = Role.RadioButton) { if (!chosen) onSelect(option.value) }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = chosen, onClick = null)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(option.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                    if (option.body != null) {
+                        Text(option.body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
-        }
-        Spacer(Modifier.width(16.dp))
-        Box(
-            Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .then(if (chosen) Modifier.background(c.primary) else Modifier.border(2.dp, c.outline, CircleShape)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (chosen) Icon(Icons.Rounded.Check, contentDescription = null, tint = c.onPrimary, modifier = Modifier.size(20.dp))
         }
     }
 }
 
 @Composable
 private fun SwitchRow(shape: Shape, title: String, body: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    GroupRow(shape, null, title, body, trailing = { Switch(checked = checked, onCheckedChange = null) }, onClick = { onChange(!checked) })
+    GroupRow(shape, null, title, body, trailing = { CheckSwitch(checked) }, onClick = { onChange(!checked) })
 }
 
 @Composable

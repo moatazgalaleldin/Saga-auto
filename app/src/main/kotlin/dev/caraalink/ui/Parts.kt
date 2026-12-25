@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -190,4 +191,24 @@ fun SectionHeader(title: String, body: String? = null) {
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** The switch Pixel settings use: a check on the thumb when on. Display only; the row handles taps. */
+@Composable
+fun CheckSwitch(checked: Boolean) {
+    androidx.compose.material3.Switch(
+        checked = checked,
+        onCheckedChange = null,
+        thumbContent = if (checked) {
+            {
+                Icon(
+                    androidx.compose.material.icons.Icons.Rounded.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(androidx.compose.material3.SwitchDefaults.IconSize),
+                )
+            }
+        } else {
+            null
+        },
+    )
 }
